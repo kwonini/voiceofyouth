@@ -5,34 +5,6 @@
 const C = { blue: '#9db5ec', navy: '#7d94cf', sky: '#cbd8f7', coral: '#f8b9a8', yellow: '#fbdf9a', mint: '#a9dccb', ink: '#4a4f68', text: '#33406b', white: '#fff' };
 
 /* ---------- 첫머리 장면 ---------- */
-/** 상반신 인물. 머리 가운데가 (0,0)입니다. */
-function Person({ x, y, skin, hair, top, style, arm, glasses, flip }) {
-  return (
-    <g transform={`translate(${x} ${y})${flip ? " scale(-1 1)" : ""}`}>
-      {style === 'long' && <path d="M-27 0a27 27 0 0 1 54 0v34q0 10-10 10h-34q-10 0-10-10z" fill={hair} />}
-      <path d="M-44 120V74q0-30 30-32h28q30 2 30 32v46z" fill={top} />
-      <path d="M-9 14h18v26q-9 10-18 0z" fill={skin} />
-      <path d="M-9 25q9 8 18 0v5q-9 8-18 0z" fill="#000" opacity=".1" />
-      <circle r="23" fill={skin} />
-      {style === 'short' && <path d="M-25 2q-4-30 24-31 30-1 26 31-3-13-12-16-16 6-31 1-6 5-7 15z" fill={hair} />}
-      {style === 'long' && <path d="M-25 4q-3-32 25-32t25 32q-4-14-14-20-12 12-30 9-5 4-6 11z" fill={hair} />}
-      {style === 'bun' && <><circle cy="-31" r="11" fill={hair} /><path d="M-25 1q-2-29 25-29t25 29q-9-17-25-17T-25 1z" fill={hair} /></>}
-      {style === 'curly' && <g fill={hair}><circle cx="-19" cy="-12" r="10" /><circle cx="-8" cy="-22" r="11" /><circle cx="8" cy="-22" r="11" /><circle cx="19" cy="-12" r="10" /><circle cx="0" cy="-16" r="10" /></g>}
-      <g fill={C.ink}><circle cx="-8" cy="2" r="2.4" /><circle cx="8" cy="2" r="2.4" /></g>
-      {glasses && <g fill="none" stroke={C.ink} strokeWidth="1.8"><circle cx="-8" cy="2" r="6.5" /><circle cx="8" cy="2" r="6.5" /><path d="M-1.5 2h3" /></g>}
-      <g fill={C.coral} opacity=".35"><circle cx="-14" cy="9" r="3.6" /><circle cx="14" cy="9" r="3.6" /></g>
-      <path d="M-6 9q6 7 12 0" fill="none" stroke={C.ink} strokeWidth="2.2" strokeLinecap="round" />
-      {arm === 'up' && <><path d="M34 74q20-14 21-44" fill="none" stroke={top} strokeWidth="17" strokeLinecap="round" /><circle cx="55" cy="22" r="9" fill={skin} /></>}
-      {arm === 'horn' && (
-        <>
-          <path d="M-34 78q-22-10-24-36" fill="none" stroke={top} strokeWidth="17" strokeLinecap="round" /><circle cx="-57" cy="35" r="9" fill={skin} />
-          <path d="M-50 20l-34-17v42l34-15z" fill={C.yellow} /><rect x="-52" y="17" width="14" height="16" rx="4" fill={C.coral} /><ellipse cx="-84" cy="24" rx="5" ry="21" fill="#f3cd78" />
-        </>
-      )}
-    </g>
-  );
-}
-
 function Bubble({ x, y, w, text, fill, color = C.white, tail = 0, delay }) {
   return (
     <g transform={`translate(${x} ${y})`}><g className="bob" style={{ animationDelay: delay }}>
@@ -46,31 +18,48 @@ const Heart = ({ x, y, s = 1, fill, delay }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}><path className="bob" style={{ animationDelay: delay }} d="M0 9C-16-2-9-13 0-6 9-13 16-2 0 9z" fill={fill} /></g>
 );
 
+const Drop = ({ x, y, s = 1, delay }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}><path className="drop" style={{ animationDelay: delay }} d="M0-13C5-5 9 1 9 6A9 9 0 0 1-9 6C-9 1-5-5 0-13z" fill={C.blue} /></g>
+);
+const Leaf = ({ x, y, turn, s = 1, fill }) => <path transform={`translate(${x} ${y}) rotate(${turn}) scale(${s})`} d="M0 0C4-16 20-22 34-18 34-4 18 6 0 0z" fill={fill} />;
+
+/** 청년의 이야기(말풍선)가 물방울이 되어 화분의 새싹을 나무로 키웁니다. */
 export function HeroArt() {
   return (
     <svg className="hero-art" viewBox="0 0 480 300" aria-hidden="true">
-      <circle cx="398" cy="66" r="34" fill={C.yellow} />
-      <g fill={C.white}><path d="M40 78h70a15 15 0 0 0-6-29 24 24 0 0 0-45-5 18 18 0 0 0-19 34z" /><path d="M318 104h50a11 11 0 0 0-3-21 18 18 0 0 0-34-3 13 13 0 0 0-13 24z" opacity=".8" /></g>
-      {/* 마을과 청사 */}
-      <g fill="#d3dff8">
-        <rect x="18" y="150" width="54" height="150" rx="6" /><rect x="80" y="122" width="44" height="178" rx="6" /><rect x="362" y="138" width="46" height="162" rx="6" /><rect x="414" y="168" width="50" height="132" rx="6" />
-        <path d="M168 148l72-40 72 40z" /><rect x="178" y="154" width="124" height="146" />
+      <circle cx="444" cy="46" r="26" fill={C.yellow} opacity=".8" />
+      <path d="M0 300v-34q120-24 240-10t240-8v52z" fill="#cdebdf" /><path d="M0 300v-14q140-18 270-6t210-6v26z" fill={C.mint} />
+
+      {/* 1. 화분의 새싹 */}
+      <g className="grow" style={{ animationDelay: '.6s' }}>
+        <path d="M78 252V222" stroke="#7fc2ad" strokeWidth="4" strokeLinecap="round" />
+        <Leaf x={78} y={232} turn={-18} s={0.75} fill="#95cfbc" /><g transform="translate(78 226) scale(-1 1)"><Leaf x={0} y={0} turn={-18} s={0.75} fill={C.mint} /></g>
+        <path d="M54 254h48l-6 28q-1 5-6 5H66q-5 0-6-5z" fill={C.coral} /><rect x="49" y="247" width="58" height="11" rx="5" fill="#f0a390" />
       </g>
-      <g fill={C.white} opacity=".75">
-        {[164, 188, 212].map((y) => <g key={y}><rect x="29" y={y} width="12" height="12" rx="2" /><rect x="49" y={y} width="12" height="12" rx="2" /><rect x="425" y={y + 18} width="12" height="12" rx="2" /><rect x="443" y={y + 18} width="12" height="12" rx="2" /></g>)}
-        {[138, 162].map((y) => <g key={y}><rect x="90" y={y} width="9" height="12" rx="2" /><rect x="106" y={y} width="9" height="12" rx="2" /><rect x="373" y={y + 16} width="9" height="12" rx="2" /><rect x="389" y={y + 16} width="9" height="12" rx="2" /></g>)}
-        {[190, 216, 242, 268].map((x) => <rect key={x} x={x} y="162" width="12" height="80" rx="3" />)}
+      {/* 2. 땅에 뿌리내린 어린나무 */}
+      <g className="grow" style={{ animationDelay: '1.4s' }}>
+        <path d="M188 276q-3-40 0-84" fill="none" stroke="#cdb49e" strokeWidth="6" strokeLinecap="round" />
+        <Leaf x={187} y={244} turn={-12} fill="#95cfbc" /><Leaf x={187} y={216} turn={-24} fill={C.mint} />
+        <g transform="translate(187 232) scale(-1 1)"><Leaf x={0} y={0} turn={-14} fill={C.mint} /><Leaf x={0} y={-26} turn={-26} s={0.9} fill="#95cfbc" /></g>
+        <Leaf x={187} y={198} turn={-62} s={0.9} fill="#c3e8dc" />
       </g>
-      <path d="M240 108V80" stroke={C.navy} strokeWidth="3" strokeLinecap="round" /><path d="M241 80q12-6 22 0v15q-10-6-22 0z" fill={C.coral} />
-      <path d="M0 300v-26q120-26 240-10t240-6v42z" fill={C.mint} />
-      <Person x={88} y={206} skin="#fbdcc4" hair="#8a7470" top={C.mint} style="bun" />
-      <Person x={392} y={204} skin="#f2cfb3" hair="#a88670" top={C.navy} style="short" arm="horn" flip glasses />
-      <Person x={184} y={192} skin="#ffe6d2" hair="#6f7391" top={C.coral} style="long" />
-      <Person x={296} y={194} skin="#e6bd9d" hair="#7a6d80" top={C.blue} style="curly" arm="up" />
-      <Bubble x={74} y={138} w={76} text="월세" fill={C.white} color={C.text} tail={8} delay="0s" />
-      <Bubble x={180} y={122} w={76} text="취업" fill={C.coral} color="#5a2a1c" tail={2} delay=".3s" />
-      <Bubble x={318} y={126} w={76} text="마음" fill={C.sky} color={C.text} tail={-8} delay=".6s" />
-      <Heart x={132} y={92} s={1.1} fill={C.coral} delay=".5s" /><Heart x={440} y={140} s={1.3} fill={C.coral} delay=".2s" /><Heart x={262} y={138} s={0.8} fill={C.yellow} delay=".8s" />
+      {/* 3. 큰 나무 */}
+      <g className="grow" style={{ animationDelay: '2.2s' }}>
+        <path d="M330 284q14-46 10-110h26q-4 64 12 110z" fill="#cdb49e" /><path d="M350 214q-22-10-32-34M358 204q20-8 30-32" fill="none" stroke="#cdb49e" strokeWidth="9" strokeLinecap="round" />
+        <g fill="#95cfbc"><circle cx="294" cy="150" r="38" /><circle cx="414" cy="148" r="38" /><circle cx="352" cy="160" r="44" /></g>
+        <g fill={C.mint}><circle cx="318" cy="112" r="42" /><circle cx="388" cy="108" r="42" /></g>
+        <circle cx="352" cy="82" r="40" fill="#c3e8dc" />
+        <g fill={C.white} opacity=".9"><path d="M334 72q0-6 6-6h24q6 0 6 6v12q0 6-6 6h-14l-8 8v-8q-8 0-8-6z" /><path d="M288 134q0-5 5-5h20q5 0 5 5v10q0 5-5 5h-11l-7 7v-7q-7 0-7-5z" /></g>
+      </g>
+      <Heart x={392} y={118} s={1.2} fill={C.coral} delay="3s" /><Heart x={414} y={156} s={0.8} fill={C.yellow} delay="3.1s" /><Heart x={342} y={138} s={0.9} fill={C.coral} delay="3s" />
+
+      {/* 이야기 → 물방울 */}
+      <Bubble x={52} y={92} w={72} text="월세" fill={C.white} color={C.text} delay="0s" />
+      <Bubble x={128} y={42} w={72} text="취업" fill={C.coral} color="#5a2a1c" delay=".2s" />
+      <Bubble x={214} y={84} w={72} text="마음" fill={C.sky} color={C.text} delay=".4s" />
+      <Drop x={58} y={150} s={0.9} delay=".2s" /><Drop x={78} y={184} s={1.1} delay=".5s" />
+      <Drop x={130} y={104} s={0.9} delay=".3s" /><Drop x={140} y={148} s={1.1} delay=".6s" />
+      <Drop x={212} y={136} s={0.9} delay=".5s" /><Drop x={196} y={164} s={0.7} delay=".8s" />
     </svg>
   );
 }

@@ -1,6 +1,6 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { API } from '../api.js';
-import { CATS, STAGES } from '../constants.js';
+import { CATS, STAGES, SUBMIT_TO } from '../constants.js';
 import { toast, useAuth, useData, useEnter, useTitle } from '../hooks.jsx';
 import { Bar, Comments, Empty, Field, Form, LikeButton, Loaded, Manage, More, Pills, Select, StageChip, TopicCard } from '../components.jsx';
 import { Icon } from '../Art.jsx';
@@ -20,7 +20,7 @@ export function ProposalList() {
   const show = (next) => navigate(withQuery('/proposals', { cat, sort, ...next }), { replace: true });
   return (
     <>
-      <Banner art="proposals" title="정책 제안" sub="공감이 100개 모이면 운영자가 정리해 지자체·청년센터에 전달하고, 답변을 공개해요.">
+      <Banner art="proposals" title="정책 제안" sub={`공감이 100개 모이면 운영자가 정리해 ${SUBMIT_TO}에 제출하고, 답변을 공개해요.`}>
         <Link className="btn p only-d start" to="/proposals/new">제안하기</Link>
       </Banner>
       <TopicCard topic={topic.data} />
@@ -93,7 +93,7 @@ export function ProposalDetail({ id }) {
             </div>
             {p.agency && (
               <div className="box ok">
-                <strong>전달 기록</strong><div>{p.delivered_at}에 {p.agency}에 전달했어요.{!p.answer && ' 답변을 기다리고 있어요.'}</div>
+                <strong>제출 기록</strong><div>{p.delivered_at}에 {p.agency}에 제출했어요.{!p.answer && ' 답변을 기다리고 있어요.'}</div>
                 {p.answer && <div className="mt8"><strong>받은 답변</strong><div className="pre">{p.answer}</div></div>}
               </div>
             )}

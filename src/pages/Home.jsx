@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { API } from '../api.js';
-import { BOARDS, CATS, STAGES, TILES } from '../constants.js';
+import { BOARDS, CATS, STAGES, SUBMIT_TO, TILES } from '../constants.js';
 import { useAuth, useData, useTitle } from '../hooks.jsx';
 import { HeroArt, Icon, SproutArt } from '../Art.jsx';
 import { Bar, Empty, HBar, Loaded, TopicCard, Verified } from '../components.jsx';
@@ -44,7 +44,7 @@ export default function Home() {
           <div className="g3">
             <Count icon="voice" label="모인 목소리" value={num(sum(n.regions.map((r) => r.voice_count)))} />
             <Count icon="idea" label="정책 제안" value={num(sum(cats.map((c) => c.count)))} />
-            <Count icon="send" label="전달된 제안" value={num(n.delivered)} />
+            <Count icon="send" label="제출된 제안" value={num(n.delivered)} />
           </div>
           <Journey />
           <section className="card col">
@@ -101,7 +101,7 @@ const STEPS = [
   ['voice', '고민 나누기', '커뮤니티에 편하게 이야기해요'],
   ['idea', '정책 제안', '고민을 제안으로 다듬어요'],
   ['heart', '공감 100개', '모이면 운영자가 검토해요'],
-  ['send', '기관에 전달', '지자체·청년센터에 보내요'],
+  ['send', `${SUBMIT_TO}에 제출`, '모인 제안을 정리해 제출해요'],
   ['reply', '답변 공개', '받은 답변을 모두에게 알려요'],
 ];
 function Journey() {

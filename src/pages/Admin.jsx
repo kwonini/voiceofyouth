@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { API } from '../api.js';
-import { BOARDS, STAGES } from '../constants.js';
+import { BOARDS, STAGES, SUBMIT_TO } from '../constants.js';
 import { toast, useAction, useData, useTitle } from '../hooks.jsx';
 import { Empty, Field, Form, Loaded, StageChip } from '../components.jsx';
 import { ago, monday, name } from '../utils.js';
@@ -91,22 +91,20 @@ function Reports({ list }) {
 const ORDER = Object.keys(STAGES);
 function Deliveries({ list }) {
   const save = (id) => async (f) => {
-    if (!f.agency) return '전달한 기관을 써주세요.';
-    if (!f.date) return '전달한 날을 골라주세요.';
-    await API.deliver(id, f);
-    toast('전달 기록을 저장했어요.');
+    if (!f.date) return '제출한 날을 골라주세요.';
+    await API.deliver(id, { ...f, agency: SUBMIT_TO });
+    toast('제출 기록을 저장했어요.');
   };
   return (
     <section className="card">
-      <h2>검토·전달할 제안</h2>
+      <h2>검토하고 {SUBMIT_TO}에 제출할 제안</h2>
       {[...list].sort((a, b) => ORDER.indexOf(a.stage) - ORDER.indexOf(b.stage)).map((p) => (
         <div key={p.id} className="item">
           <Link className="ttl" to={`/proposals/${p.id}`}>{p.title}</Link>
           <span className="meta"><StageChip stage={p.stage} /><span>공감 {p.empathy_count}</span><span>{p.agency ? `${p.agency} · ${p.delivered_at}` : p.scope_sido || '전국'}</span></span>
-          <Form className="col mt6" onSubmit={save(p.id)} footer={(busy) => <div className="row"><button className="btn sm p" disabled={busy}>전달 기록 저장</button><span className="small">답변을 적으면 「답변 도착」 단계가 돼요.</span></div>}>
-            <div className="g2 gap12">
-              <Field label="전달한 기관" id={`ag-${p.id}`}><input className="in" id={`ag-${p.id}`} name="agency" maxLength={60} defaultValue={p.agency || ''} placeholder="예: 창원시 청년정책담당관" /></Field>
-              <Field label="전달한 날" id={`dt-${p.id}`}><input className="in" id={`dt-${p.id}`} name="date" type="date" defaultValue={p.delivered_at || ''} /></Field>
+          <Form className="col mt6" onSubmit={save(p.id)} footer={(busy) => <div className="row"><button className="btn sm p" disabled={busy}>제출 기록 저장</button><span className="small">답변을 적으면 「답변 도착」 단계가 돼요.</span></div>}>
+            <div>
+              <Field label={`${SUBMIT_TO}에 제출한 날`} id={`dt-${p.id}`}><input className="in" id={`dt-${p.id}`} name="date" type="date" defaultValue={p.delivered_at || ''} /></Field>
             </div>
             <Field label="받은 답변 (있으면)" id={`an-${p.id}`}><textarea className="in" id={`an-${p.id}`} name="answer" rows="2" maxLength={3000} defaultValue={p.answer || ''} /></Field>
           </Form>

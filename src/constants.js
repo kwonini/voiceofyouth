@@ -27,7 +27,9 @@ export const TILES = [['서울',1,0],['강원',2,0],['인천',0,1],['경기',1,1
 // DB 값 → 화면 이름
 export const CATS = { jobs: '일자리', education: '교육·직업훈련', housing: '주거', welfare: '금융·복지·문화', participation: '참여·기반', local: '지역·정착', mind: '마음·관계' };
 export const BOARDS = { career: '취업·진로 고민', housing: '자취·주거 이야기', mind: '마음 이야기', local: '우리 동네 정보' };
-export const STAGES = { collecting: '공감 모으는 중', reviewing: '검토 중', delivered: '전달 완료', answered: '답변 도착' };
+export const STAGES = { collecting: '공감 모으는 중', reviewing: '검토 중', delivered: '제출 완료', answered: '답변 도착' };
+/** 모인 제안을 제출하는 곳 */
+export const SUBMIT_TO = '청년재단';
 export const STANCES = { agree: '찬성', improve: '보완', concern: '우려' };
 export const NOTI = { comment: '댓글', stage: '진행 단계', topic: '토론 주제', milestone: '공감' };
 export const REASONS = ['비방·혐오 표현', '광고·홍보', '특정 정당·후보 홍보', '개인정보 노출', '기타'];

@@ -1,6 +1,6 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { API } from '../api.js';
-import { BOARDS, CATS, STAGES, TILES, WORDS } from '../constants.js';
+import { BOARDS, CATS, STAGES, SUBMIT_TO, TILES, WORDS } from '../constants.js';
 import { useData, useTitle } from '../hooks.jsx';
 import { Empty, HBar, Loaded, Pills, Stat } from '../components.jsx';
 import { Banner } from '../Shapes.jsx';
@@ -66,7 +66,7 @@ export default function Report() {
             <Stat label="커뮤니티 글" value={num(r.activity.posts)} />
             <Stat label="댓글·토론" value={num(r.activity.comments)} />
             <Stat label="공감" value={num(r.activity.empathies)} />
-            <Stat label="전달 · 답변" value={`${r.deliveries.length} · ${r.deliveries.filter((d) => d.answer).length}`} />
+            <Stat label="제출 · 답변" value={`${r.deliveries.length} · ${r.deliveries.filter((d) => d.answer).length}`} />
           </div>
           <section className="card col">
             <h2>분야별 제안</h2><p className="small">제2차 청년정책 기본계획 5대 분야와 플랫폼 추가 분야 2개 기준</p>
@@ -105,11 +105,11 @@ export default function Report() {
             ) : <Empty>이 분기에 올라온 제안이 아직 없어요.</Empty>}
           </section>
           <section className="card">
-            <h2>전달과 답변</h2>
+            <h2>{SUBMIT_TO} 제출과 답변</h2>
             {r.deliveries.map((d) => (
               <div key={d.id} className="item"><Link className="ttl" to={`/proposals/${d.id}`}>{d.title}</Link><span className="meta"><span>{d.agency}</span><span>{d.delivered_at}</span><span className="chip">{STAGES[d.stage]}</span></span><span className="sub pre f14">{d.answer || '답변을 기다리고 있어요.'}</span></div>
             ))}
-            {!r.deliveries.length && <Empty>이 분기에 전달된 제안이 아직 없어요.</Empty>}
+            {!r.deliveries.length && <Empty>이 분기에 제출된 제안이 아직 없어요.</Empty>}
           </section>
           <p className="small">개인을 알아볼 수 있는 정보 없이, 공개된 글과 제안의 숫자만 모은 리포트예요.</p>
         </>
