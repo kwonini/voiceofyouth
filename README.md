@@ -5,7 +5,9 @@ Vite + React + React Router + TanStack Query + Supabase
 - 개발: `npm install` 후 `npm run dev` → http://localhost:3000
 - 배포용 빌드: `npm run build` → `dist` 폴더
 
-`/proposals/1` 같은 주소를 쓰므로, 배포할 곳에서 없는 경로를 모두 `index.html`로 보내는 설정(SPA fallback)이 필요합니다.
+`/proposals/1` 같은 주소를 쓰므로 없는 경로를 `index.html`로 보내야 합니다. Vercel은 `vercel.json`에 설정해 두었습니다.
+
+Vercel 환경 변수에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`를 넣어야 앱이 열립니다.
 
 | 파일 | 내용 |
 |---|---|
