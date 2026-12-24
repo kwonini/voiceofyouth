@@ -2,9 +2,9 @@ import { Link } from 'react-router';
 import { API } from '../api.js';
 import { CATS } from '../constants.js';
 import { toast, useAction, useAuth, useData, useTitle } from '../hooks.jsx';
-import { Empty, Form, Loaded, RegionFields, StageChip } from '../components.jsx';
+import { Empty, Field, Form, Loaded, RegionFields, StageChip } from '../components.jsx';
 import { Banner } from '../Shapes.jsx';
-import { ymd } from '../utils.js';
+import { checkPassword, ymd } from '../utils.js';
 
 export default function Me() {
   useTitle('내 정보');
@@ -24,6 +24,13 @@ export default function Me() {
     await API.moveRegion(uid, f.sido, f.sgg);
     await refresh();
     toast('사는 지역을 바꿨어요.');
+  };
+  const changePassword = async (f, form) => {
+    const wrong = checkPassword(f.password);
+    if (wrong) return wrong;
+    await API.setPassword(f.password);
+    form.reset();
+    toast('비밀번호를 바꿨어요.');
   };
   const leave = async (f) => {
     if (!f.ok) return '모두 지워지는 것을 확인했는지 체크해 주세요.';
@@ -61,6 +68,10 @@ export default function Me() {
       <Form className="card col" onSubmit={move} footer={(busy) => <div><button className="btn" disabled={busy}>저장</button></div>}>
         <h2>사는 지역 바꾸기</h2><p className="small">이사했다면 바꿔주세요. 이미 쓴 글의 지역은 그대로 남아요.</p>
         <RegionFields user={user} />
+      </Form>
+      <Form className="card col" onSubmit={changePassword} footer={(busy) => <div><button className="btn" disabled={busy}>비밀번호 저장</button></div>}>
+        <h2>비밀번호 바꾸기</h2>
+        <Field label="새 비밀번호" id="password" hint="8자 이상으로 정해주세요."><input className="in" id="password" name="password" type="password" autoComplete="new-password" /></Field>
       </Form>
       <Form className="card col" onSubmit={leave} footer={(busy) => <div><button className="btn danger" disabled={busy}>탈퇴</button></div>}>
         <h2>탈퇴하기</h2><p className="small">탈퇴하면 로그인 계정과 프로필, 내가 쓴 글, 제안, 댓글, 공감이 모두 지워지고 되돌릴 수 없어요.</p>

@@ -81,12 +81,26 @@ export function checkLength(s, min, max, label) {
   return '';
 }
 
+export function checkEmail(s) {
+  return /^\S+@\S+\.\S+$/.test(s) ? '' : '메일 주소를 다시 확인해 주세요.';
+}
+export function checkPassword(s) {
+  if (s.length < 8) return '비밀번호는 8자 이상 써주세요.';
+  return new TextEncoder().encode(s).length > 72 ? '비밀번호가 너무 길어요.' : '';
+}
+
 export function errorText(e) {
   const m = String(e?.message || '');
   const c = e?.code || e?.error_code || '';
   const all = m + c;
   if (/rate limit|over_email_send|security purposes/i.test(all)) return '메일을 너무 자주 요청했어요. 잠시 뒤에 다시 해주세요.';
   if (/not authorized|email_address_not_authorized/i.test(all)) return '아직 이 메일 주소로는 보낼 수 없어요. 운영자에게 알려주세요.';
+  if (/invalid.*credentials/i.test(all)) return '이메일이나 비밀번호가 맞지 않아요.';
+  if (/already registered|user_already_exists/i.test(all)) return '이미 가입한 메일이에요. 로그인해 주세요.';
+  if (/email.not.confirmed/i.test(all)) return '아직 메일 확인이 끝나지 않았어요. 받은 메일의 링크를 눌러주세요.';
+  if (/signups not allowed for otp/i.test(all)) return '가입한 적이 없는 메일이에요. 주소를 확인하거나 새로 가입해 주세요.';
+  if (/same_password|different from the old/i.test(all)) return '지금 비밀번호와 다른 비밀번호를 써주세요.';
+  if (/weak_password|password should/i.test(all)) return '비밀번호가 너무 쉬워요. 더 길거나 복잡하게 써주세요.';
   if (/otp|token.*(expired|invalid)/i.test(all)) return '코드가 맞지 않거나 시간이 지났어요. 메일을 다시 받아주세요.';
   if (/invalid.*email|email.*invalid/i.test(all)) return '메일 주소를 다시 확인해 주세요.';
   if (/failed to fetch|network/i.test(m)) return '인터넷 연결을 확인하고 다시 해주세요.';

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { API } from '../api.js';
 import { takeNext, toast, useAction, useAuth, useTitle } from '../hooks.jsx';
-import { Field, Form, RegionFields, Select } from '../components.jsx';
+import { Field, Form, Pills, RegionFields, Select } from '../components.jsx';
 import { Shapes, Strip } from '../Shapes.jsx';
-import { checkLength } from '../utils.js';
+import { checkEmail, checkLength, checkPassword } from '../utils.js';
 
 /** 이미 로그인했다면 가입 화면이나 보던 화면으로 보냅니다. */
 function Continue() {
@@ -19,43 +19,72 @@ function Continue() {
   return null;
 }
 
+const Email = () => <Field label="이메일" id="email"><input className="in" id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" /></Field>;
+const TITLE = { join: '보이스 오브 청년 시작하기', login: '다시 만나 반가워요', forgot: '비밀번호를 잊었나요?' };
+
 export function Login() {
   useTitle('로그인');
   const { uid, refresh } = useAuth();
+  const [mode, setMode] = useState('join'); // join(가입) / login / forgot
   const [sentTo, setSentTo] = useState('');
   if (uid) return <Continue />;
 
-  const send = async (f) => {
-    if (!/^\S+@\S+\.\S+$/.test(f.email)) return '메일 주소를 다시 확인해 주세요.';
-    await API.sendMail(f.email, `${window.location.origin}/`);
-    setSentTo(f.email);
+  const back = `${window.location.origin}/`;
+  const join = async (f) => {
+    const wrong = checkEmail(f.email) || checkPassword(f.password);
+    if (wrong) return wrong;
+    if (await API.signUp(f.email, f.password, back)) await refresh();
+    else setSentTo(f.email); // Supabase에서 메일 확인을 켜 둔 경우
   };
-  const verify = async (f) => {
-    if (!/^\d{6,10}$/.test(f.code)) return '메일에 있는 숫자 코드를 써주세요.';
-    await API.verifyCode(sentTo, f.code);
+  const login = async (f) => {
+    const wrong = checkEmail(f.email) || (f.password ? '' : '비밀번호를 써주세요.');
+    if (wrong) return wrong;
+    await API.signIn(f.email, f.password);
     await refresh();
   };
+  const forgot = async (f) => {
+    const wrong = checkEmail(f.email);
+    if (wrong) return wrong;
+    await API.sendMail(f.email, back);
+    setSentTo(f.email);
+  };
+
+  if (sentTo) {
+    return (
+      <div className="card col gap18 login">
+        <Shapes art="login" className="strip tall" />
+        <div><h1>메일을 확인해 주세요</h1><p className="sub"><strong>{sentTo}</strong>로 메일을 보냈어요. 메일의 링크를 누르면 로그인돼요.</p></div>
+        {mode === 'forgot' && <p className="small">로그인한 뒤 「내 정보」에서 새 비밀번호를 정해주세요.</p>}
+        <p className="small">메일이 안 보이면 스팸함도 확인해 주세요.</p>
+        <button type="button" className="txt under start" onClick={() => setSentTo('')}>돌아가기</button>
+      </div>
+    );
+  }
   return (
     <div className="card col gap18 login">
       <Shapes art="login" className="strip tall" />
-      {sentTo ? (
-        <>
-          <div><h1>메일을 확인해 주세요</h1><p className="sub"><strong>{sentTo}</strong>로 로그인 메일을 보냈어요. 메일의 링크를 누르면 로그인돼요.</p></div>
-          <Form key="code" className="col" onSubmit={verify} footer={(busy) => <button className="btn wide" disabled={busy}>코드로 로그인</button>}>
-            <Field label="메일에 숫자 코드가 있다면" id="code"><input className="in code" id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={10} /></Field>
-          </Form>
-          <p className="small">메일이 안 보이면 스팸함도 확인해 주세요.</p>
-          <button type="button" className="txt under start" onClick={() => setSentTo('')}>다른 주소로 받기</button>
-        </>
-      ) : (
-        <>
-          <div><h1>보이스 오브 청년 시작하기</h1><p className="sub">전국 청년의 고민이 정책이 되는 곳</p></div>
-          <Form key="email" className="col" onSubmit={send} footer={(busy) => <button className="btn p wide" disabled={busy}>로그인 메일 받기</button>}>
-            <Field label="이메일" id="email"><input className="in" id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" /></Field>
-          </Form>
-          <p className="small">비밀번호 없이 메일로 로그인해요. 처음이라면 바로 가입으로 이어져요. 로그인은 공감과 글이 한 사람당 한 번씩만 반영되도록 하기 위해서예요. 이메일은 로그인에만 쓰고 다른 사람에게 보이지 않아요.</p>
-        </>
+      <div><h1>{TITLE[mode]}</h1><p className="sub">{mode === 'forgot' ? '가입한 메일로 로그인 링크를 보내드려요.' : '전국 청년의 고민이 정책이 되는 곳'}</p></div>
+      {mode !== 'forgot' && <Pills label="가입 또는 로그인" options={[['join', '처음이에요'], ['login', '이미 가입했어요']]} value={mode} onPick={setMode} />}
+      {mode === 'join' && (
+        <Form key="join" className="col" onSubmit={join} footer={(busy) => <button className="btn p wide" disabled={busy}>가입하기</button>}>
+          <Email />
+          <Field label="비밀번호" id="password" hint="8자 이상으로 정해주세요."><input className="in" id="password" name="password" type="password" autoComplete="new-password" /></Field>
+        </Form>
       )}
+      {mode === 'login' && (
+        <Form key="login" className="col" onSubmit={login} footer={(busy) => <button className="btn p wide" disabled={busy}>로그인</button>}>
+          <Email />
+          <Field label="비밀번호" id="password"><input className="in" id="password" name="password" type="password" autoComplete="current-password" /></Field>
+        </Form>
+      )}
+      {mode === 'forgot' && (
+        <Form key="forgot" className="col" onSubmit={forgot} footer={(busy) => <button className="btn p wide" disabled={busy}>로그인 링크 받기</button>}>
+          <Email />
+        </Form>
+      )}
+      {mode === 'join' && <p className="small">메일 주소를 정확히 써주세요. 비밀번호를 잊었을 때 이 주소로 로그인 링크를 보내요. 이메일은 다른 사람에게 보이지 않아요.</p>}
+      {mode === 'login' && <button type="button" className="txt under start" onClick={() => setMode('forgot')}>비밀번호를 잊었어요</button>}
+      {mode === 'forgot' && <button type="button" className="txt under start" onClick={() => setMode('login')}>로그인으로 돌아가기</button>}
     </div>
   );
 }

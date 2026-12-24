@@ -26,8 +26,15 @@ export const API = {
   uid: async function () { let r = await db.auth.getSession(); if (r.error) throw r.error; return r.data.session ? r.data.session.user.id : null; },
   profile: function (uid) { return run(db.from('profiles').select('*').eq('id', uid).maybeSingle()); },
   onAuth: function (fn) { return db.auth.onAuthStateChange(function (e, s) { setTimeout(function () { fn(s ? s.user.id : null); }, 0); }).data.subscription; },
-  sendMail: function (email, back) { return run(db.auth.signInWithOtp({ email: email, options: { emailRedirectTo: back } })); },
-  verifyCode: function (email, token) { return run(db.auth.verifyOtp({ email: email, token: token, type: 'email' })); },
+  // 가입. Supabase에서 "Confirm email"을 끄면 바로 로그인되고(session 있음), 켜져 있으면 확인 메일이 갑니다.
+  signUp: async function (email, password, back) {
+    let r = await run(db.auth.signUp({ email: email, password: password, options: { emailRedirectTo: back } }));
+    return !!r.session;
+  },
+  signIn: function (email, password) { return run(db.auth.signInWithPassword({ email: email, password: password })); },
+  setPassword: function (password) { return run(db.auth.updateUser({ password: password })); },
+  // 비밀번호를 잊었을 때: 이미 가입한 사람에게만 로그인 메일을 보냅니다.
+  sendMail: function (email, back) { return run(db.auth.signInWithOtp({ email: email, options: { emailRedirectTo: back, shouldCreateUser: false } })); },
   logout: function () { return db.auth.signOut({ scope: 'local' }); },
   join: function (uid, f) { return run(db.from('profiles').insert({ id: uid, nickname: f.nick, age_band: f.age, sido: f.sido, sigungu: f.sgg })); },
   moveRegion: function (uid, sido, sgg) { return run(db.from('profiles').update({ sido: sido, sigungu: sgg }).eq('id', uid)); },
